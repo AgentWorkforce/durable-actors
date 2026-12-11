@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
+import { matchesGlob } from "node:path"
 import test from "node:test"
 
 const root = new URL("../../", import.meta.url)
@@ -37,7 +38,7 @@ test("macOS Intel publishes on its own path that primary publishing never waits 
 
 test("primary Python wheels cover every primary runner and leave Intel to its own job", () => {
     const pattern = releaseJob("python-runtime").match(/pattern: (\S+)/)[1]
-    const included = runner => new RegExp(`^${pattern.replaceAll("*", ".*")}$`).test(`python-runtime-${runner}`)
+    const included = runner => matchesGlob(`python-runtime-${runner}`, pattern)
     assert.ok(nativeRunners("native").every(included), `${pattern} must match every primary runner`)
     assert.ok(!nativeRunners("native-intel").some(included), `${pattern} must exclude Intel`)
     assert.match(releaseJob("python-runtime-intel"), /name: python-runtime-macos-15-intel/)
